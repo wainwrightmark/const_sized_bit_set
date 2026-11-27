@@ -1,6 +1,8 @@
 use core::iter::FusedIterator;
 
-use crate::{SetElement, collect_into_bit_set::CollectIntoBitSet, finite::FiniteBitSet, prelude::BitSet};
+use crate::{
+    SetElement, collect_into_bit_set::CollectIntoBitSet, finite::FiniteBitSet, prelude::BitSet,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BitSetIterator<Inner: BitSet + FiniteBitSet>(Inner);

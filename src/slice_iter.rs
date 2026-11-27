@@ -80,7 +80,8 @@ impl<'a> SliceIter<'a> {
                 let result = f(&mut set);
                 *inner = set.into_inner_const();
                 result
-            }; match res {
+            };
+            match res {
                 Some(element) => {
                     return Some(first_chunk_bit_to_element(element, self.elements_offset));
                 }

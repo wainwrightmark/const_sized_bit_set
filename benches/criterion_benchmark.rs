@@ -1,5 +1,5 @@
 use const_sized_bit_set::prelude::*;
-use criterion::{BenchmarkId, Criterion,  criterion_group, criterion_main};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
 
 pub fn subset_iter_benchmark(c: &mut Criterion) {

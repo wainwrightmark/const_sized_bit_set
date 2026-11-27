@@ -1,5 +1,5 @@
-use core::iter::FusedIterator;
 use crate::prelude::*;
+use core::iter::FusedIterator;
 
 pub trait BitSet: Sized {
     type Inner;
@@ -31,7 +31,11 @@ pub trait BitSet: Sized {
 
     fn iter(
         &self,
-    ) -> impl Clone + FusedIterator<Item = SetElement> + DoubleEndedIterator + ExactSizeIterator + CollectIntoBitSet<Self>;
+    ) -> impl Clone
+    + FusedIterator<Item = SetElement>
+    + DoubleEndedIterator
+    + ExactSizeIterator
+    + CollectIntoBitSet<Self>;
 
     /// Sets the `element` to `bit`.
     /// Returns whether the element was changed
@@ -84,10 +88,10 @@ pub trait BitSet: Sized {
         s
     }
 
-    fn swap_bits(&mut self, i: u32, j: u32);
+    fn swap_bits(&mut self, i: SetElement, j: SetElement);
 
     #[must_use]
-    fn with_bits_swapped(&self, i: u32, j: u32) -> Self
+    fn with_bits_swapped(&self, i: SetElement, j: SetElement) -> Self
     where
         Self: Clone,
     {
@@ -417,20 +421,21 @@ macro_rules! impl_bit_set_trait_methods {
 
         fn iter(
             &self,
-        ) -> impl Clone + FusedIterator<Item = SetElement> + DoubleEndedIterator + ExactSizeIterator + CollectIntoBitSet<Self>
-        {
+        ) -> impl Clone
+        + FusedIterator<Item = SetElement>
+        + DoubleEndedIterator
+        + ExactSizeIterator
+        + CollectIntoBitSet<Self> {
             self.iter_const()
         }
 
-        fn shift_right(&mut self, n: SetElement)
-        {
+        fn shift_right(&mut self, n: SetElement) {
             self.shift_right_const(n)
         }
 
-        fn shift_left(&mut self, n: SetElement)
-        {
+        fn shift_left(&mut self, n: SetElement) {
             self.shift_left_const(n)
-        }        
+        }
     };
 }
 

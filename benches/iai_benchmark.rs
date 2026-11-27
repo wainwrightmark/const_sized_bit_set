@@ -18,14 +18,15 @@ const HALF_EMPTY_SET: BitSetArray<4> = BitSetArray::from_inner_const(
 );
 
 /// Guaranteed to be random
-const RANDOM_BITSET64: BitSet64 = BitSet64::from_inner_const(0b1001000101101011101011011011011010100110101011100001000100100001);
+const RANDOM_BITSET64: BitSet64 =
+    BitSet64::from_inner_const(0b1001000101101011101011011011011010100110101011100001000100100001);
 
 #[library_benchmark]
 #[bench::random_0(RANDOM_BITSET64, 0)]
 #[bench::random_32(RANDOM_BITSET64, 32)]
 #[bench::random_17(RANDOM_BITSET64, 17)]
 #[bench::random_49(RANDOM_BITSET64, 49)]
-fn bit_set_nth(set: BitSet64, n: u32)-> Option<u32>{
+fn bit_set_nth(set: BitSet64, n: u32) -> Option<u32> {
     set.nth_const(n)
 }
 
@@ -126,27 +127,26 @@ fn create_from_fn() -> BitSetArray<4> {
 
 #[library_benchmark]
 #[bench::evens(setup=array_of_evens)]
-fn swap_bits_arr(mut arr: BitSetArray::<2>) -> BitSetArray<2>{
+fn swap_bits_arr(mut arr: BitSetArray<2>) -> BitSetArray<2> {
     arr.swap_bits_const(12, 111);
     arr.swap_bits_const(11, 22);
     arr
 }
 
-
-fn array_of_evens()-> BitSetArray<2>{
-    BitSetArray::from_fn(|x| x%2 == 0)
+fn array_of_evens() -> BitSetArray<2> {
+    BitSetArray::from_fn(|x| x % 2 == 0)
 }
 
 #[library_benchmark]
 #[bench::evens(setup=vec_of_evens)]
-fn swap_bits_vec(mut vec: BitSetVec) -> BitSetVec{
+fn swap_bits_vec(mut vec: BitSetVec) -> BitSetVec {
     vec.swap_bits(11, 111);
     vec.swap_bits(11, 22);
     vec
 }
 
-fn vec_of_evens()-> BitSetVec{
-    BitSetVec::from_fn(128,|x| x%2 == 0)
+fn vec_of_evens() -> BitSetVec {
+    BitSetVec::from_fn(128, |x| x % 2 == 0)
 }
 
 library_benchmark_group!(
@@ -169,16 +169,14 @@ library_benchmark_group!(
     benchmarks = create_from_fn
 );
 
-
 library_benchmark_group!(
     name=swap_bits;
     benchmarks=swap_bits_arr, swap_bits_vec
 );
 
 main!(
-    library_benchmark_groups =
-    swap_bits,
-     sum_elements,
+    library_benchmark_groups = swap_bits,
+    sum_elements,
     subset,
     from_fn,
     nth
