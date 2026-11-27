@@ -21,13 +21,22 @@ const HALF_EMPTY_SET: BitSetArray<4> = BitSetArray::from_inner_const(
 const RANDOM_BITSET64: BitSet64 =
     BitSet64::from_inner_const(0b1001000101101011101011011011011010100110101011100001000100100001);
 
+const FULL_BITSET64: BitSet64 = BitSet64::ALL;
+const HALF_BITSET64: BitSet64 = BitSet64::from_inner_const(0b101010101010101010101010101010101010101010101010101010101010101);
+const EMPTY_BITSET64: BitSet64 = BitSet64::EMPTY;
+
 #[library_benchmark]
-#[bench::random_0(RANDOM_BITSET64, 0)]
-#[bench::random_32(RANDOM_BITSET64, 32)]
-#[bench::random_17(RANDOM_BITSET64, 17)]
-#[bench::random_49(RANDOM_BITSET64, 49)]
-fn bit_set_nth(set: BitSet64, n: u32) -> Option<u32> {
-    set.nth_const(n)
+#[bench::full(FULL_BITSET64)]
+#[bench::half(HALF_BITSET64)]
+#[bench::empty(EMPTY_BITSET64)]
+#[bench::random(RANDOM_BITSET64)]
+fn bit_set_nth(set: BitSet64) -> u32 {
+    let mut acc = 0;
+    for n in 0..(BitSetArray::<4>::CAPACITY) {
+        let index = black_box(set).nth(black_box(n)).unwrap_or_default();
+        acc += index;
+    }
+    acc
 }
 
 #[library_benchmark]

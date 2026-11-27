@@ -6,7 +6,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-const_sized_bit_set = { path = "..", features=["std"] }
+const_sized_bit_set = { path = "..", features = ["std"] }
 
 [dev-dependencies]
 iai-callgrind = "0.16"

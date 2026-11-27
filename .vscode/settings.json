@@ -1,4 +1,5 @@
 {
-    "rust-analyzer.cargo.features": ["std", "serde"],
-    "rust-analyzer.check.features": ["std", "serde"]
+    
+    "rust-analyzer.cargo.features": "all",
+    "rust-analyzer.check.features": "all"
 }
