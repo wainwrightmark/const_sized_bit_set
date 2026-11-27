@@ -48,3 +48,24 @@ There are also methods available to get a subset by index and to get the index o
 
 
 
+
+
+## Development
+
+
+Benchmarks
+
+```
+cargo bench -p benchmarks iai_benchmark
+cargo bench -p benchmarks criterion_benchmark
+```
+
+Coverage
+```
+cargo tarpaulin
+```
+
+Mutation Testing
+```
+cargo mutants
+```

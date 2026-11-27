@@ -1,0 +1,22 @@
+# `benchmarks/Cargo.toml`
+[package]
+name = "benchmarks"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+const_sized_bit_set = { path = "..", features=["std"] }
+
+[dev-dependencies]
+iai-callgrind = "0.16"
+criterion = "0.8"
+
+
+[[bench]]
+name = "criterion_benchmark"
+harness = false
+
+[[bench]]
+name = "iai_benchmark"
+harness = false

@@ -88,21 +88,37 @@ fn sum_all_elements_rfold(set: BitSetArray<4>) -> u32 {
 }
 
 #[library_benchmark]
-#[bench::full_100(FULL_SET, 100)]
-#[bench::half_100(HALF_EMPTY_SET, 100)]
-#[bench::empty_100(EMPTY_SET, 100)]
-#[bench::random_100(RANDOM_SET, 100)]
-fn nth_forward(set: BitSetArray<4>, n: usize) -> Option<u32> {
-    black_box(set).iter().nth(black_box(n))
+#[bench::full_100(FULL_SET)]
+#[bench::half_100(HALF_EMPTY_SET)]
+#[bench::empty_100(EMPTY_SET)]
+#[bench::random_100(RANDOM_SET)]
+fn nth_forward(set: BitSetArray<4>) -> u32 {
+    let mut acc = 0;
+    for n in 0..(BitSetArray::<4>::CAPACITY) {
+        let index = black_box(set)
+            .iter()
+            .nth(black_box(n as usize))
+            .unwrap_or_default();
+        acc += index;
+    }
+    acc
 }
 
 #[library_benchmark]
-#[bench::all_100(BitSetArray::ALL, 100)]
-#[bench::half_100(HALF_EMPTY_SET, 100)]
-#[bench::empty_100(EMPTY_SET, 100)]
-#[bench::random_100(RANDOM_SET, 100)]
-fn nth_back(set: BitSetArray<4>, n: usize) -> Option<u32> {
-    black_box(set).iter().nth_back(black_box(n))
+#[bench::all_100(BitSetArray::ALL)]
+#[bench::half_100(HALF_EMPTY_SET)]
+#[bench::empty_100(EMPTY_SET)]
+#[bench::random_100(RANDOM_SET)]
+fn nth_back(set: BitSetArray<4>) -> u32 {
+    let mut acc = 0;
+    for n in 0..(BitSetArray::<4>::CAPACITY) {
+        let index = black_box(set)
+            .iter()
+            .nth_back(black_box(n as usize))
+            .unwrap_or_default();
+        acc += index;
+    }
+    acc
 }
 
 #[library_benchmark]

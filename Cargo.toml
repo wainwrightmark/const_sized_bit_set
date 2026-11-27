@@ -22,8 +22,7 @@ serde_arrays = { version = "0.2", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_arrays = { version = "0.2" }
 serde_test = "1.0"
-iai-callgrind = "0.16"
-criterion = "0.8"
+
 
 [profile.bench]
 debug = true
@@ -35,12 +34,5 @@ serde = ["dep:serde", "dep:serde_arrays"]
 [lib]
 bench = false
 
-[[bench]]
-name = "criterion_benchmark"
-required-features = ["std"]
-harness = false
-
-[[bench]]
-name = "iai_benchmark"
-required-features = ["std"]
-harness = false
+[workspace]
+members = ["benchmarks"]
