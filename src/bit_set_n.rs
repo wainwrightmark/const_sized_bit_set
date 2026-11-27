@@ -299,24 +299,17 @@ macro_rules! define_bit_set_n {
                     return None;
                 }
 
-                let desired_ones = self.0.count_ones() - n;
-
-                let mut shifted_away = 0u32;
-                let mut remaining = self.0;
-
-                let mut chunk_size = Self::CAPACITY / 2;
-
-                // Note I have tested a branchless version of this, but it seems slower
-                loop {
-                    let r = remaining.unbounded_shr(chunk_size);
-                    if r.count_ones() == desired_ones {
-                        return Some(shifted_away + chunk_size + r.trailing_zeros());
-                    }
-                    let cmp = (r.count_ones() > desired_ones) as u32;
-                    shifted_away += cmp * chunk_size;
-                    remaining = remaining.unbounded_shr(chunk_size * cmp);
-                    chunk_size /= 2;
+                let mut m = Self::CAPACITY / 2;
+                let mut total_shift = 0;
+                let target_zeros = self.0.count_zeros().saturating_add(n);
+                while m > 0 {
+                    let shifted = self.0.wrapping_shr(total_shift + m);
+                    let mult = (shifted.count_zeros() <= target_zeros) as u32;
+                    total_shift += m * mult;
+                    m /= 2;
                 }
+
+                Some(total_shift)
             }
 
             /// Return the smallest element greater than `index`
