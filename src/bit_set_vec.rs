@@ -101,6 +101,62 @@ impl BitSetVec {
         let zeros_at_end = self.0.iter().rev().take_while(|&&x| x == 0).count();
         self.0.truncate(self.0.len() - zeros_at_end);
     }
+
+    pub fn inner_slice(&self) -> &[u64] {
+        &self.0
+    }
+
+    ///Count the number of elements that are in both sets
+    pub fn count_intersection(&self, rhs: &Self) -> u32 {
+        let mut count = 0;
+        for (a, b) in self.0.iter().zip(rhs.0.iter()) {
+            count += BitSet64::from_inner_const(*a)
+                .with_intersect(&BitSet64::from_inner_const(*b))
+                .count_const();
+        }
+        count
+    }
+
+    ///Count the number of elements in at least one of the two sets
+    pub fn count_union(&self, rhs: &Self) -> u32 {
+        let mut count = 0;
+        let left_iter = self.inner_slice().iter();
+        let mut right_iter = rhs.inner_slice().iter();
+
+        for l in left_iter {
+            if let Some(r) = right_iter.next() {
+                count += BitSet64::from_inner_const(*l)
+                    .with_union(&BitSet64::from_inner_const(*r))
+                    .count_const();
+            } else {
+                count += l.count_ones();
+            }
+        }
+
+        for r in right_iter {
+            count += r.count_ones();
+        }
+
+        count
+    }
+
+    ///Count the number of elements in this set that are not in `rhs`
+    pub fn count_except(&self, rhs: &Self) -> u32 {
+        let mut count = 0;
+        let left_iter = self.inner_slice().iter();
+        let mut right_iter = rhs.inner_slice().iter();
+
+        for l in left_iter {
+            if let Some(r) = right_iter.next() {
+                count += BitSet64::from_inner_const(*l)
+                    .with_except(&BitSet64::from_inner_const(*r))
+                    .count_const();
+            } else {
+                count += l.count_ones();
+            }
+        }
+        count
+    }
 }
 
 const WORD_BITS: u32 = u64::BITS;
@@ -1468,5 +1524,59 @@ pub mod tests {
         let mut set = BitSetVec::from_fn(256, |x| x % 2 == 0);
         set.clear();
         assert!(set.is_empty());
+    }
+    #[test]
+    fn test_intersect_count() {
+        let set_mod2 = BitSetVec::from_fn(256, |x| x % 2 == 0);
+        let set_mod3 = BitSetVec::from_fn(256, |x| x % 3 == 0);
+        let set_mod6 = BitSetVec::from_fn(256, |x| x % 6 == 0);
+
+        assert_eq!(set_mod6.count(), set_mod2.count_intersection(&set_mod3));
+    }
+
+    #[test]
+    fn test_union_count() {
+        let set_mod2 = BitSetVec::from_fn(512, |x| x % 2 == 0);
+        let set_mod3 = BitSetVec::from_fn(256, |x| x % 3 == 0);
+        let set_union = BitSetVec::from_fn(512, |x| {
+            if x < 256 {
+                x % 2 == 0 || x % 3 == 0
+            } else {
+                x % 2 == 0
+            }
+        });
+
+        assert_eq!(set_union.count(), set_mod2.count_union(&set_mod3));
+        assert_eq!(set_union.count(), set_mod3.count_union(&set_mod2));
+    }
+
+    #[test]
+    fn test_except_count() {
+        let set_mod2 = BitSetVec::from_fn(512, |x| x % 2 == 0);
+        let set_mod3 = BitSetVec::from_fn(256, |x| x % 3 == 0);
+        let set2_except_set3 = BitSetVec::from_fn(512, |x| {
+            if x < 256 {
+                x % 2 == 0 && x % 3 != 0
+            } else {
+                x % 2 == 0
+            }
+        });
+
+        let set3_except_set2 = BitSetVec::from_fn(256, |x| x % 3 == 0 && x % 2 != 0);
+
+        assert_eq!(set2_except_set3.count(), set_mod2.count_except(&set_mod3));
+        assert_eq!(set3_except_set2.count(), set_mod3.count_except(&set_mod2));
+    }
+
+    #[test]
+    fn test_toggle(){
+        let mut set = BitSetVec::from_fn(128, |x| x % 2 == 0);
+
+        
+        assert!(!set.contains(99));
+        set.toggle(99);
+        assert!(set.contains(99));
+        set.toggle(99);
+        assert!(!set.contains(99));
     }
 }
