@@ -131,6 +131,12 @@ fn nth_back(set: BitSetArray<4>) -> u32 {
 }
 
 #[library_benchmark]
+#[bench::half_100(HALF_EMPTY_SET)]
+fn iter_subsets(set: BitSetArray<4>) -> u32{
+    set.iter_subsets(3).map(|x|x.count_const()).sum()
+}
+
+#[library_benchmark]
 fn is_subset() -> usize {
     let all = black_box(BitSetArray::<4>::ALL);
     let mut count = 0;
@@ -174,6 +180,8 @@ fn vec_of_evens() -> BitSetVec {
     BitSetVec::from_fn(128, |x| x % 2 == 0)
 }
 
+
+
 library_benchmark_group!(
     name = sum_elements;
     benchmarks = sum_all_elements_with_sum, sum_all_elements_next, sum_all_elements_next_back, sum_all_elements_fold, sum_all_elements_rfold
@@ -199,10 +207,16 @@ library_benchmark_group!(
     benchmarks=swap_bits_arr, swap_bits_vec
 );
 
+library_benchmark_group!(
+    name=subsets_iter;
+    benchmarks=iter_subsets
+);
+
 main!(
     library_benchmark_groups = swap_bits,
     sum_elements,
     subset,
     from_fn,
-    nth
+    nth,
+    subsets_iter
 );
